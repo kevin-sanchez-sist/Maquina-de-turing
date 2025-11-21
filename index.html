@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máquina de Turing</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <header class="hero">
+        <div class="hero-content">
+            <div class="logo-container">
+                <div class="turing-icon">
+                    <span class="icon-tape">◀ ▢ ▢ ▢ ▶</span>
+                </div>
+            </div>
+            <h1 class="title">Máquina de Turing</h1>
+            <p class="subtitle">Simulador Interactivo con Alfabeto ASCII Completo</p>
+            <p class="course-info">Gramáticas y Lenguajes Formales</p>
+            <div class="scroll-indicator">
+                <div class="mouse"></div>
+                <span>Scroll para explorar</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Selector de Operaciones -->
+        <section class="operations-panel" data-scroll="fade-up">
+            <h2>🎯 Selecciona una Operación</h2>
+            <div class="operations-grid">
+                <div class="operation-card active" data-operation="reverse">
+                    <div class="op-icon">🔄</div>
+                    <h3>Invertir Cadena</h3>
+                    <p>Invierte el orden de los caracteres</p>
+                    <span class="op-example">"Hola" → "aloH"</span>
+                </div>
+                <div class="operation-card" data-operation="palindrome">
+                    <div class="op-icon">🔍</div>
+                    <h3>Verificar Palíndromo</h3>
+                    <p>Comprueba si es igual al revés</p>
+                    <span class="op-example">"ana" → ✅ Palíndromo</span>
+                </div>
+                <div class="operation-card" data-operation="unary-sum">
+                    <div class="op-icon">➕</div>
+                    <h3>Suma Unaria</h3>
+                    <p>Suma dos números en formato unario</p>
+                    <span class="op-example">"111+11" → "11111"</span>
+                </div>
+                <div class="operation-card" data-operation="caesar">
+                    <div class="op-icon">🔐</div>
+                    <h3>Cifrado César</h3>
+                    <p>Encripta desplazando letras</p>
+                    <span class="op-example">"ABC" +3→ "DEF"</span>
+                </div>
+                <div class="operation-card" data-operation="parentheses">
+                    <div class="op-icon">⚖️</div>
+                    <h3>Balance Paréntesis</h3>
+                    <p>Verifica paréntesis balanceados</p>
+                    <span class="op-example">"(())" → ✅ Balanceado</span>
+                </div>
+                <div class="operation-card" data-operation="uppercase">
+                    <div class="op-icon">🔠</div>
+                    <h3>Mayúsculas</h3>
+                    <p>Convierte todo a mayúsculas</p>
+                    <span class="op-example">"HoLa" → "HOLA"</span>
+                </div>
+                <div class="operation-card" data-operation="lowercase">
+                    <div class="op-icon">🔡</div>
+                    <h3>Minúsculas</h3>
+                    <p>Convierte todo a minúsculas</p>
+                    <span class="op-example">"HoLa" → "hola"</span>
+                </div>
+                <div class="operation-card" data-operation="duplicate">
+                    <div class="op-icon">📋</div>
+                    <h3>Duplicar Cadena</h3>
+                    <p>Duplica la cadena de entrada</p>
+                    <span class="op-example">"abc" → "abcabc"</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel de Entrada -->
+        <section class="input-panel" data-scroll="fade-up">
+            <h2>⌨️ Configuración de Entrada</h2>
+            <div class="input-container">
+                <div class="input-group">
+                    <label for="inputString">Cadena de Entrada:</label>
+                    <input type="text" id="inputString" placeholder="Ingresa tu cadena aquí..." maxlength="30">
+                    <div class="char-counter"><span id="charCount">0</span>/30 caracteres</div>
+                </div>
+                
+                <div class="input-group caesar-shift" id="caesarShiftGroup" style="display: none;">
+                    <label for="caesarShift">Desplazamiento César:</label>
+                    <div class="shift-control">
+                        <button class="shift-btn" id="shiftDown">−</button>
+                        <input type="number" id="caesarShift" value="3" min="1" max="25">
+                        <button class="shift-btn" id="shiftUp">+</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-large" id="loadBtn">
+                    <svg class="btn-icon" viewBox="0 0 24 24">
+                        <path d="M11 15H13V9H16L12 4L8 9H11V15Z M20 18H4V11H2V18C2 19.103 2.897 20 4 20H20C21.103 20 22 19.103 22 18V11H20V18Z"/>
+                    </svg>
+                    Cargar en Cinta
+                </button>
+            </div>
+        </section>
+
+        <!-- Controles de Ejecución -->
+        <section class="control-panel" data-scroll="fade-up">
+            <h2>🎮 Controles de Ejecución</h2>
+            <div class="controls-container">
+                <div class="button-grid">
+                    <button class="btn btn-control" id="stepBtn">
+                        <svg class="btn-icon" viewBox="0 0 24 24">
+                            <path d="M10 18L16 12L10 6V18Z"/>
+                        </svg>
+                        Paso a Paso
+                    </button>
+                    <button class="btn btn-control btn-play" id="runBtn">
+                        <svg class="btn-icon" viewBox="0 0 24 24">
+                            <path d="M8 5V19L19 12L8 5Z"/>
+                        </svg>
+                        Ejecutar
+                    </button>
+                    <button class="btn btn-control btn-pause" id="pauseBtn" style="display: none;">
+                        <svg class="btn-icon" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                        Pausar
+                    </button>
+                    <button class="btn btn-control btn-reset" id="resetBtn">
+                        <svg class="btn-icon" viewBox="0 0 24 24">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4 7.58 4 12C4 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z"/>
+                        </svg>
+                        Reiniciar
+                    </button>
+                </div>
+                
+                <div class="speed-control">
+                    <label for="speedSlider">Velocidad:</label>
+                    <div class="speed-slider-container">
+                        <span class="speed-label">🐢</span>
+                        <input type="range" id="speedSlider" min="50" max="1000" value="400" class="speed-slider">
+                        <span class="speed-label">🐇</span>
+                    </div>
+                    <span class="speed-value" id="speedValue">400ms</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualización de la Cinta -->
+        <section class="tape-section" data-scroll="zoom-in">
+            <h2>📼 Cinta de la Máquina de Turing</h2>
+            <div class="tape-wrapper">
+                <div class="tape-scroll-left" id="scrollLeft">◀</div>
+                <div class="tape-container" id="tapeContainer">
+                    <div class="tape-head" id="tapeHead">
+                        <div class="head-state" id="headState">q0</div>
+                        <div class="head-arrow">▼</div>
+                    </div>
+                    <div class="tape" id="tape">
+                        <!-- Celdas generadas dinámicamente -->
+                    </div>
+                </div>
+                <div class="tape-scroll-right" id="scrollRight">▶</div>
+            </div>
+            <div class="tape-legend">
+                <div class="legend-item">
+                    <span class="legend-color active"></span>
+                    <span>Posición actual</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color modified"></span>
+                    <span>Celda modificada</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color blank"></span>
+                    <span>Celda vacía (□)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel de Estado -->
+        <section class="state-panel" data-scroll="fade-left">
+            <h2>📊 Estado de la Máquina</h2>
+            <div class="state-grid">
+                <div class="state-card">
+                    <div class="state-icon">🔵</div>
+                    <span class="state-label">Estado Actual</span>
+                    <span class="state-value" id="currentState">q0</span>
+                </div>
+                <div class="state-card">
+                    <div class="state-icon">👁️</div>
+                    <span class="state-label">Símbolo Leído</span>
+                    <span class="state-value" id="currentSymbol">□</span>
+                </div>
+                <div class="state-card">
+                    <div class="state-icon">📍</div>
+                    <span class="state-label">Posición</span>
+                    <span class="state-value" id="currentPosition">0</span>
+                </div>
+                <div class="state-card">
+                    <div class="state-icon">🔢</div>
+                    <span class="state-label">Pasos</span>
+                    <span class="state-value" id="stepCount">0</span>
+                </div>
+                <div class="state-card">
+                    <div class="state-icon">➡️</div>
+                    <span class="state-label">Dirección</span>
+                    <span class="state-value" id="direction">—</span>
+                </div>
+                <div class="state-card">
+                    <div class="state-icon">✏️</div>
+                    <span class="state-label">Escribiendo</span>
+                    <span class="state-value" id="writing">—</span>
+                </div>
+            </div>
+            
+            <div class="result-panel" id="resultPanel">
+                <div class="result-icon" id="resultIcon">⏳</div>
+                <div class="result-text">
+                    <span class="result-label">Resultado:</span>
+                    <span class="result-value" id="result">Esperando ejecución...</span>
+                </div>
+                <div class="result-output" id="resultOutput" style="display: none;">
+                    <span class="output-label">Salida:</span>
+                    <span class="output-value" id="outputValue"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagrama de Estados -->
+        <section class="diagram-section" data-scroll="fade-right">
+            <h2>🗺️ Diagrama de Transiciones</h2>
+            <div class="diagram-container" id="diagramContainer">
+                <canvas id="stateDiagram"></canvas>
+            </div>
+            <div class="transition-info">
+                <h3>Transición Actual</h3>
+                <div class="transition-display" id="transitionDisplay">
+                    <span class="trans-from">q0</span>
+                    <span class="trans-arrow">→</span>
+                    <span class="trans-read">□</span>
+                    <span class="trans-arrow">/</span>
+                    <span class="trans-write">□</span>
+                    <span class="trans-arrow">,</span>
+                    <span class="trans-dir">R</span>
+                    <span class="trans-arrow">→</span>
+                    <span class="trans-to">q0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Información del Proyecto -->
+        <section class="info-panel" data-scroll="fade-up">
+            <h2>📚 Información del Proyecto</h2>
+            <div class="info-tabs">
+                <button class="tab-btn active" data-tab="about">Acerca de</button>
+                <button class="tab-btn" data-tab="operations">Operaciones</button>
+                <button class="tab-btn" data-tab="alphabet">Alfabeto</button>
+                <button class="tab-btn" data-tab="theory">Teoría</button>
+            </div>
+            <div class="info-content">
+                <div class="tab-content active" id="tab-about">
+                    <div class="info-card">
+                        <h3>🎯 Objetivo</h3>
+                        <p>Simulador avanzado de Máquina de Turing que soporta múltiples operaciones sobre cadenas con alfabeto ASCII completo, demostrando el poder computacional de este modelo teórico.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>⚙️ Características</h3>
+                        <ul>
+                            <li>Cinta bidireccional infinita</li>
+                            <li>8 operaciones diferentes</li>
+                            <li>Alfabeto ASCII completo (128 caracteres)</li>
+                            <li>Visualización en tiempo real</li>
+                            <li>Control de velocidad ajustable</li>
+                            <li>Diagrama de estados interactivo</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-operations">
+                    <div class="operations-info">
+                        <div class="op-info-card">
+                            <h4>🔄 Invertir Cadena</h4>
+                            <p>Recorre la cadena marcando caracteres, los copia al final en orden inverso y limpia los marcadores.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>🔍 Palíndromo</h4>
+                            <p>Compara el primer y último carácter, los marca y repite hasta verificar toda la cadena.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>➕ Suma Unaria</h4>
+                            <p>Representa números como secuencias de 1s. Elimina el '+' y une las secuencias.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>🔐 Cifrado César</h4>
+                            <p>Desplaza cada letra N posiciones en el alfabeto de forma circular.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>⚖️ Balance Paréntesis</h4>
+                            <p>Usa la cinta como pila para verificar que cada '(' tiene su ')' correspondiente.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>🔠🔡 Mayúsculas/Minúsculas</h4>
+                            <p>Modifica el valor ASCII de cada letra para cambiar su caso.</p>
+                        </div>
+                        <div class="op-info-card">
+                            <h4>📋 Duplicar</h4>
+                            <p>Copia cada carácter al final de la cadena, duplicándola completamente.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-alphabet">
+                    <div class="alphabet-display">
+                        <h3>Alfabeto de Entrada (Σ)</h3>
+                        <p>Caracteres ASCII imprimibles (32-126)</p>
+                        <div class="ascii-grid" id="asciiGrid">
+                            <!-- Generado dinámicamente -->
+                        </div>
+                        <h3>Alfabeto de Cinta (Γ)</h3>
+                        <p>Σ ∪ {□, ✓, ✗, #, $, marcadores especiales}</p>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-theory">
+                    <div class="theory-content">
+                        <h3>Definición Formal</h3>
+                        <p>Una Máquina de Turing es una 7-tupla: <strong>M = (Q, Σ, Γ, δ, q₀, q_accept, q_reject)</strong></p>
+                        <ul>
+                            <li><strong>Q:</strong> Conjunto finito de estados</li>
+                            <li><strong>Σ:</strong> Alfabeto de entrada (sin símbolo blanco)</li>
+                            <li><strong>Γ:</strong> Alfabeto de cinta (Σ ⊆ Γ, □ ∈ Γ)</li>
+                            <li><strong>δ:</strong> Q × Γ → Q × Γ × {L, R} (función de transición)</li>
+                            <li><strong>q₀:</strong> Estado inicial</li>
+                            <li><strong>q_accept:</strong> Estado de aceptación</li>
+                            <li><strong>q_reject:</strong> Estado de rechazo</li>
+                        </ul>
+                        <h3>Tesis de Church-Turing</h3>
+                        <p>Todo algoritmo puede ser implementado por una Máquina de Turing. Este simulador demuestra cómo operaciones complejas pueden reducirse a transiciones simples.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Consola de Ejecución -->
+        <section class="console-section" data-scroll="fade-up">
+            <h2>📝 Log de Ejecución</h2>
+            <div class="console-controls">
+                <button class="console-btn" id="clearConsole">🗑️ Limpiar</button>
+                <button class="console-btn" id="exportLog">📥 Exportar</button>
+            </div>
+            <div class="console" id="console">
+                <div class="console-line info">> Sistema inicializado correctamente</div>
+                <div class="console-line info">> Máquina de Turing Avanzada v2.0</div>
+                <div class="console-line info">> Alfabeto: ASCII completo (128 caracteres)</div>
+                <div class="console-line info">> Selecciona una operación y carga una cadena para comenzar</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="footer-icon">🎓</span>
+                <h3>Gramáticas y Lenguajes Formales</h3>
+                <p>Universidad Tecnológica de Pereira</p>
+            </div>
+            <div class="footer-team">
+                <h4>Integrantes:</h4>
+                <ul>
+                    <li>Kevin Esteban Sánchez Torres</li>
+                    <li>Yeison Orozco Vazco</li>
+                    <li>Santiago Ardila Rendon</li>
+                    <li>Kevin Alejandro Londoño Murillo</li>
+                </ul>
+            </div>
+            <div class="footer-info">
+                <p>Proyecto Final - 2025</p>
+                <p class="tech-stack">HTML5 • CSS3 • JavaScript</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="animations.js"></script>
+    <script src="turing-machine.js"></script>
+</body>
+</html>
